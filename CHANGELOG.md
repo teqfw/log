@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3] - 2026-11-28
+
+### Changed
+
+- Updated the minimum supported `@teqfw/di` version to `2.12.1` and aligned integration-test Container configuration with its namespace mapping contract.
+- Removed `@flancer32/skill-teqfw-esm-validator` and `markdownlint-cli2` from development dependencies and removed their npm scripts.
+
 ## [2.1.2] - 2026-08-25
 
 ### Added
