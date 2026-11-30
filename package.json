@@ -1,13 +1,16 @@
 {
   "name": "@teqfw/log",
   "version": "2.1.3",
-  "description": "Base logging contract package for the TeqFW platform.",
+  "description": "Backend-neutral structured logging for modular TeqFW applications, with host-controlled policy and writers.",
   "keywords": [
     "log",
     "logger",
     "logging",
+    "javascript",
     "teqfw",
     "tequila framework",
+    "modular applications",
+    "agent skills",
     "console"
   ],
   "homepage": "https://github.com/teqfw/log#readme",
