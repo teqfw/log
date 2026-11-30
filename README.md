@@ -1,182 +1,74 @@
 # @teqfw/log
 
-![npms.io](https://img.shields.io/npm/dm/@teqfw/log)
-![jsdelivr](https://img.shields.io/jsdelivr/npm/hm/@teqfw/log)
+<img src="skills/teqfw-log/assets/teqfw.png" alt="TeqFW" width="64">
+
+[![npm version](https://img.shields.io/npm/v/@teqfw/log)](https://www.npmjs.com/package/@teqfw/log)
+[![License](https://img.shields.io/npm/l/@teqfw/log)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-included-blue)](skills/teqfw-log/SKILL.md)
 
 > **Human-governed. Agent-built. Agent-ready.**
 
-`@teqfw/log` gives TeqFW packages one stable way to emit useful log records without coupling to a concrete logging backend. It is a foundational package of the Tequila Framework ([TeqFW](https://teqfw.com/)): created and evolved by coding agents under the architectural direction and final responsibility of [Alex Gusev](https://github.com/flancer64), and shipped with a version-matched Agent Skill so other agents can understand, integrate, and use it correctly.
+A backend-neutral logging contract lets TeqFW packages emit structured records while the host controls policy and writers.
 
 ## Why use it
 
-> **A logging contract lets packages log without binding the application to a logging backend.**
+Source-bound loggers support six severity levels. A shared mutable policy and console writer provide a useful default.
 
-Without a common contract, packages either import a concrete logger or invent incompatible local APIs, coupling message emission to a specific runtime policy:
+## Getting started
 
-```text
-package → logging backend → runtime policy
-```
-
-`@teqfw/log` keeps the package boundary intact:
-
-```text
-package → logging contract → host-selected writers
-```
-
-That enables:
-
-- a backend-neutral logging surface for TeqFW packages;
-- source-bound records that identify the responsible component;
-- fixed levels: `trace`, `debug`, `info`, `warn`, `error`, and `fatal`;
-- structured `message + data` records, including `data.err` for caught errors;
-- a browser- and Node.js-compatible console reference writer;
-- a shared mutable policy with `*=info` as the out-of-box threshold;
-- composition-root control over optional custom writers and their shutdown.
-
-## Quick start
-
-Application components receive the provider through TeqFW DI, bind a stable source once, and reuse the returned logger:
-
-```js
-export default function Service({logger}) {
-  const log = logger.forSource('App_User_Service');
-
-  return {
-    async load(userId) {
-      log.info('User profile loaded', {userId});
-    },
-  };
-}
-
-export const __deps__ = {
-  default: {
-    logger: 'TeqFw_Log_Provider$',
-  },
-};
-```
-
-## Public API
-
-- `@teqfw/log` — the `TeqFw_Log_Provider` DI component and its public TypeScript-facing contract types.
-
-Do not import `@teqfw/log/src/**`.
-
-## Runtime logging policy
-
-Each Provider shares one `TeqFw_Log_Policy$` with all of its bound loggers. The default `*=info` writes `info` and more severe events to the built-in console writer. A rule level is a threshold: it enables that level and all more severe levels. The special Policy value `none` disables every log level for its matching source. Rules must include the `*` default and may be only:
-
-- `*` — the default rule;
-- an exact TeqFW source such as `App_Import_Run`;
-- a namespace prefix with one trailing `*`, such as `App_Import_*`.
-
-The longest literal match wins:
-
-```text
-*=info
-TeqFw_Db_*=debug
-App_Import_*=trace
-```
-
-Disable all logging without creating records or calling the Writer:
-
-```text
-*=none
-```
-
-A more specific source rule may re-enable logging, for example `App_Import_*=debug`.
-
-Inject the shared Policy into a host configuration component and change it explicitly:
-
-```js
-export default function LogPolicyConfig({policy}) {
-  return {
-    configure() {
-      policy.setRules({
-        '*': 'info',
-        'TeqFw_Db_*': 'debug',
-        'App_Import_*': 'trace',
-      });
-
-      policy.setRule('App_Import_Run', 'debug');
-    },
-  };
-}
-
-export const __deps__ = {
-  default: {
-    policy: 'TeqFw_Log_Policy$',
-  },
-};
-```
-
-`setRules()` atomically replaces the complete rule set; `setRule()` changes one rule while retaining the others. Existing loggers see updates immediately because they use the same Policy. `Logger.isEnabled(level)` and actual output always consult it.
-
-For configuration text already held by the host, call `policy.applyText(text)`. For an explicit Node.js file, inject `TeqFw_Log_Policy_File$` into a Node-only host component and call `await apply(path)`:
-
-```js
-export default function NodeLogPolicyLoader({policyFile}) {
-  return {
-    async apply() {
-      await policyFile.apply('/etc/my-app/log.policy');
-    },
-  };
-}
-
-export const __deps__ = {
-  default: {
-    policyFile: 'TeqFw_Log_Policy_File$',
-  },
-};
-```
-
-Policy files use one `pattern=level` rule per line; blank lines and lines beginning with `#` are ignored. Invalid syntax, duplicate patterns, missing default rules, invalid patterns, and invalid levels fail without changing the active rules. `@teqfw/log` never searches for configuration files.
-
-Inject `TeqFw_Log_Policy_Factory$` when a host component needs an independent Policy from programmatic rules. It does not automatically replace a Provider's shared Policy; the host decides where that independent instance is used.
-
-## Agent-ready package
-
-The package ships with three aligned interfaces:
-
-- runtime code in `src`;
-- type information through JSDoc and `types.d.ts`;
-- a version-matched Agent Skill in `skills/teqfw-log`.
-
-The skill explains the logging contract, source binding, records, and package boundaries. An agent does not need to reconstruct the package architecture from source code alone.
-
-The package uses [`@teqfw/di`](https://www.npmjs.com/package/@teqfw/di) for composition. Project instructions and application architecture remain authoritative over package-level guidance.
-
-## Best fit
-
-Use `@teqfw/log` when TeqFW modules need a durable shared logging contract but the application must retain control over logging infrastructure.
-
-Use a full logging framework directly when an application has no need for a package-level contract or replaceable backend policy.
-
-## Add to a project
+Requires Node.js 20 or newer. Initialize an npm project and install the packages:
 
 ```sh
-npm install @teqfw/log
+npm init -y
+npm install @teqfw/log @teqfw/di
 ```
 
-## Boundaries
+Create `main.mjs` at the project root and run `node main.mjs`. The host discovers installed namespace metadata and constructs its Container:
 
-This package is a contract layer with a reference console writer. It does not create a host application's composition root and does not provide transport registries, persistence, configuration DSLs, telemetry integration, or enterprise logging policy.
+```js
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import Container from '@teqfw/di';
+import NamespaceRegistry from '@teqfw/di/node/registry/namespace';
 
-## Agent-Driven Development
+const entries = await new NamespaceRegistry({fs, path, appRoot: process.cwd()}).build();
+const container = new Container({
+  namespaces: entries.map(({prefix, dirAbs, ext}) => ({prefix, target: dirAbs, defaultExt: ext})),
+});
+const provider = await container.get('TeqFw_Log_Provider$');
+provider.forSource('App_Main').info('Application started', {ready: true});
+```
 
-TeqFW is built through the same development model that it is designed to enable: one human defines the intent, architecture, constraints, and acceptance criteria; coding agents implement and maintain the products; other agents use those products in different combinations to create applications.
+The console displays an info record. Application components should receive the provider through declared `__deps__` and reuse a source-bound logger.
 
-`@teqfw/log` is a foundational package of TeqFW. The package includes a version-matched Agent Skill in `skills/teqfw-log`. The README provides a human-facing product overview; the skill provides agents with the package concepts, contracts, integration rules, examples, and boundaries.
+## Agent Skill
 
-Mount the skill into a host project:
+The version-matched [teqfw-log skill](skills/teqfw-log/SKILL.md) covers integration and package contracts. The host controls discovery:
 
 ```sh
 mkdir -p .agents/skills
-ln -s ../../node_modules/@teqfw/log/skills/teqfw-log \
-  .agents/skills/teqfw-log
+ln -s ../../node_modules/@teqfw/log/skills/teqfw-log .agents/skills/teqfw-log
 ```
 
-Each TeqFW package is both a practical software component and a working demonstration of human-governed, agent-driven development. This work follows the Agent-Driven Software Management (ADSM) approach: human intent, architectural authority, acceptance, and responsibility remain authoritative; agents act as implementation and reasoning partners.
+Installation does not activate the skill. A globally installed skill is also an option; the local mount tracks the installed package version.
 
-- [Tequila Framework](https://teqfw.com/?from=github-teqfw-log)
-- [Agent-Driven Software Management: A Practical Guide](http://fly.wiredgeese.com/flancer/leanpub/adsm-en/?from=github-teqfw-log)
-- [Alex Gusev](https://github.com/flancer64)
+## Scope and limitations
+
+The default policy is `*=info`. The host selects custom writers and owns their lifecycle. The package does not discover configuration or provide storage or transports. Internal modules are not public imports.
+
+## Part of Tequila Framework
+
+Tequila Framework (TeqFW) is an open-source JavaScript platform for building and
+evolving modular web applications with AI coding agents under human direction.
+Alex Gusev created and governs the platform; Codex agents write and maintain its
+code under his direction. Package Agent Skills give coding agents version-matched
+guidance; deployed applications do not require an agent to run.
+
+[TeqFW website](https://teqfw.com/) · [TeqFW packages](https://github.com/teqfw) ·
+[ADSM](https://leanpub.com/adsm-en) ·
+[Platform Agent Skill on npm](https://www.npmjs.com/package/@flancer32/skill-teqfw-platform) ·
+[Alex Gusev](https://wiredgeese.com/) · [GitHub](https://github.com/flancer64)
+
+## License
+
+[Apache License 2.0](LICENSE).

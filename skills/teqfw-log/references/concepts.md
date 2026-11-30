@@ -45,6 +45,11 @@ The package does not define transports, sinks, batching, configuration discovery
 
 Internal `src/**` modules, including the logger, level map, record factory, and writer implementations, are not public import APIs.
 
+The Writer contract is `write(record): void`. A host can supply a compatible
+custom writer through its composition policy; the host also owns its startup,
+flushing, and shutdown. The default Provider depends on
+`TeqFw_Log_Console_Writer$`, so installing a writer alone does not replace it.
+
 ## Structured Data
 
 Machine-readable metadata belongs in `data`, not inside formatted message strings.

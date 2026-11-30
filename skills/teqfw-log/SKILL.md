@@ -9,7 +9,7 @@ Use this skill for consumer code that composes or depends on the installed `@teq
 
 ## Apply
 
-1. Use only the public entrypoint `@teqfw/log`; never import `@teqfw/log/src/**`.
+1. Resolve runtime components through the published DI namespace; `@teqfw/log` is a type-only entrypoint. Never import `@teqfw/log/src/**`.
 2. Receive `TeqFw_Log_Provider` through DI or assembly, bind one stable TeqFW component source with `forSource()`, and reuse the returned logger.
 3. Put a short human-readable message in `message`, machine-readable context in `data`, and caught errors in `data.err`; do not log secrets or full user payloads.
 4. Let the host application's Composition Root configure the Container and shared `TeqFw_Log_Policy$`; do not construct internal logger or writer classes.
