@@ -3,14 +3,14 @@
   "version": "2.1.4",
   "description": "Backend-neutral structured logging for modular TeqFW applications, with host-controlled policy and writers.",
   "keywords": [
+    "teqfw",
+    "tequila-framework",
+    "modular-applications",
+    "agent-skills",
     "log",
     "logger",
     "logging",
     "javascript",
-    "teqfw",
-    "tequila framework",
-    "modular applications",
-    "agent skills",
     "console"
   ],
   "homepage": "https://github.com/teqfw/log#readme",

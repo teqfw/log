@@ -12,7 +12,7 @@ A backend-neutral logging contract lets TeqFW packages emit structured records w
 
 ## Why use it
 
-Source-bound loggers support six severity levels. A shared mutable policy and console writer provide a useful default.
+Source-bound loggers identify where records originate and support six severity levels. A shared mutable policy and console writer give the host a useful default.
 
 ## Getting started
 
