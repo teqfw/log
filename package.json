@@ -1,6 +1,6 @@
 {
   "name": "@teqfw/log",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "Backend-neutral structured logging for modular TeqFW applications, with host-controlled policy and writers.",
   "keywords": [
     "log",
