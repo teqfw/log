@@ -59,6 +59,24 @@ export const PACKAGE_API: PackageApiContract = {
     typeEntrypoints: ['@teqfw/log'],
     diComponents: [
         {
+            alias: 'TeqFw_Log_Formatter_Text',
+            kind: 'factory',
+            role: 'Default Console Writer formatter producing a human-readable single line.',
+            imports: [],
+            methods: [
+                {name: 'format', signature: 'format(record: TeqFw_Log_Record): string', summary: 'Formats a record without mutating it.'},
+            ],
+        },
+        {
+            alias: 'TeqFw_Log_Formatter_Json',
+            kind: 'factory',
+            role: 'Alternative Console Writer formatter producing one JSON object per line.',
+            imports: [],
+            methods: [
+                {name: 'format', signature: 'format(record: TeqFw_Log_Record): string', summary: 'Formats a record without mutating it.'},
+            ],
+        },
+        {
             alias: 'TeqFw_Log_Provider',
             kind: 'factory',
             role: 'Root runtime provider that returns source-bound loggers and is intended to be injected through TeqFW DI.',
@@ -108,6 +126,17 @@ export const PACKAGE_API: PackageApiContract = {
         },
     ],
     structuralContracts: [
+        {
+            name: 'Console Formatter',
+            kind: 'protocol',
+            aliases: ['TeqFw_Log_Formatter'],
+            summary: 'A formatter exposes format(record): string for the Console Writer.',
+            notes: [
+                'The Writer injects TeqFw_Log_Formatter_Text$ by default; host DI composition can substitute TeqFw_Log_Formatter_Json$ or a compatible custom formatter.',
+                'Standard formatters emit one physical line, stringify BigInt, mark cycles as [Circular], and include available native error diagnostics without mutating the input.',
+                'Custom formatters may emit multiple lines; structured Writers do not require a formatter.',
+            ],
+        },
         {
             name: 'Logging Policy',
             kind: 'protocol',

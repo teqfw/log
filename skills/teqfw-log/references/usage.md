@@ -6,6 +6,38 @@ Version: 20260825
 
 The host application configures its Container and supplies logging policy. Do not construct a provider by importing `src/**` modules, and do not treat this package as a host bootstrap library.
 
+## Select Console Formatting
+
+The Console Writer injects `TeqFw_Log_Formatter_Text$` by default. To use JSON output, configure a host DI preprocessor to substitute `TeqFw_Log_Formatter_Json$` for that dependency before the first Container resolution. A host may substitute its own compatible formatter instead; it must implement `format(record)` and return a string. Configure the preprocessor according to the installed `@teqfw/di` version's composition contract and verify the resulting host composition.
+
+For `@teqfw/di` 2.12.2, the following host preprocessor performs that substitution. It depends on the internal parsed identifier carrier (`addressKind` and `address`), which is not a stable public DI API; recheck it and the integration when upgrading DI.
+
+```js
+// src/Log/JsonFormatter.mjs, in the host's App_ namespace
+export default () => (dependency) => {
+    if (dependency.addressKind === 'teq' && dependency.address === 'TeqFw_Log_Formatter_Text') {
+        return {...dependency, address: 'TeqFw_Log_Formatter_Json'};
+    }
+    return dependency;
+};
+```
+
+Configure the host namespace and preprocessor on the Container before any `get()`:
+
+```js
+const container = new Container({
+    namespaces: [
+        ...entries.map(({prefix, dirAbs, ext}) => ({prefix, target: dirAbs, defaultExt: ext})),
+        {prefix: 'App_', target: path.resolve('src'), defaultExt: '.mjs'},
+    ],
+    preprocessors: ['App_Log_JsonFormatter$'],
+});
+```
+
+Here `entries` is the namespace registry result and `path` is `node:path`, as in the package's getting-started host example. If the registry already supplies the `App_` mapping, do not add it again. Replace the target address with a host formatter's DI address to select a custom implementation.
+
+Both supplied formatters produce one physical line per record, escaping line breaks including U+2028 and U+2029. BigInt values become strings, cycles become `[Circular]`, and errors retain available `name`, `message`, `stack`, `code`, and `cause` fields. Repeated non-cyclic references are serialized in each location. Serialization is not lossless for arbitrary JavaScript values: for example, Map and Set entries are not preserved. Neither formatter mutates the record or its metadata. A custom formatter can deliberately emit multiple lines; a Writer that directly consumes structured records does not need a formatter.
+
 ## Canonical DI Usage
 
 ```js

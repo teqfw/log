@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added text and JSON formatters for the Console Writer, selectable through host DI composition. Custom formatters implement `format(record)`.
+
+### Changed
+
+- The Console Writer now emits one physical line per record by default, including structured data and escaped line breaks, instead of passing data as a separate console argument.
+- Standard formatters preserve input records and serialize BigInt as strings, cyclic references as `[Circular]`, and available error details. Structured Writers remain independent of text formatting.
+
 
 ## 2.1.4 - 2026-11-30
 

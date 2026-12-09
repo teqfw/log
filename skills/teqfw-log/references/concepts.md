@@ -31,6 +31,8 @@ The package defines a deliberately small logging surface:
 
 The built-in console writer prefixes its human-readable message with the record's local timestamp in `YYYYMMDD-HHMMSS.MMM(+HH:MM)` form. This is output formatting only; `record.time` remains the unchanged structured timestamp value for custom Writers.
 
+The Console Writer delegates representation to `TeqFw_Log_Formatter_Text$` by default. The text formatter emits a single physical line including structured data; `TeqFw_Log_Formatter_Json$` emits one JSON object per line. Both escape line breaks, including U+2028 and U+2029, leave their inputs unchanged, convert BigInt to strings, represent cycles as `[Circular]`, and include available error `name`, `message`, `stack`, `code`, and `cause`. Repeated non-cyclic references are serialized in each location. Serialization is not lossless for arbitrary JavaScript values. Custom formatters implement `format(record): string` and may emit multiple lines. The Writer still chooses the console method by severity.
+
 ## Runtime Policy
 
 The Provider shares one mutable `TeqFw_Log_Policy` with every bound logger. Its default rule is `*=info`; a rule's log level is a threshold. Rules are `*`, exact TeqFW sources, or a trailing source-prefix `*`, and the longest literal match wins. The special Policy value `none` disables every log level for a matching source; `*=none` disables logging entirely. Policy, not Writer, decides whether a record is enabled. Changing its rules immediately affects existing loggers.
@@ -49,6 +51,7 @@ The Writer contract is `write(record): void`. A host can supply a compatible
 custom writer through its composition policy; the host also owns its startup,
 flushing, and shutdown. The default Provider depends on
 `TeqFw_Log_Console_Writer$`, so installing a writer alone does not replace it.
+Writers consuming structured records directly do not need a formatter.
 
 ## Structured Data
 

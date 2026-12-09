@@ -41,6 +41,14 @@ provider.forSource('App_Main').info('Application started', {ready: true});
 
 The console displays an info record. Application components should receive the provider through declared `__deps__` and reuse a source-bound logger.
 
+## Console formatting
+
+The built-in Console Writer uses `TeqFw_Log_Formatter_Text$` by default. It writes one physical line per record, including structured data and escaped line breaks. This changes the earlier console representation, which passed data as a separate console argument. Severity still determines the console method.
+
+The host can configure a DI preprocessor before the first Container resolution to substitute `TeqFw_Log_Formatter_Json$` for `TeqFw_Log_Formatter_Text$`, or select a compatible custom formatter. A formatter implements `format(record)` and returns a string. The JSON formatter emits one JSON object per line; a custom formatter may choose a different representation, including multiple lines. See the [host composition example](skills/teqfw-log/references/usage.md#select-console-formatting) and follow the installed `@teqfw/di` version's composition contract.
+
+Both standard formatters leave the record and metadata unchanged. They convert BigInt values to strings, represent cyclic references as `[Circular]`, and include available `name`, `message`, `stack`, `code`, and `cause` fields for errors. Repeated non-cyclic references are serialized in each location. Serialization is not a lossless representation of arbitrary JavaScript values: for example, Map and Set entries are not preserved. Writers that consume structured records directly do not need a formatter.
+
 ## Agent Skill
 
 The version-matched [teqfw-log skill](skills/teqfw-log/SKILL.md) covers integration and package contracts. The host controls discovery:

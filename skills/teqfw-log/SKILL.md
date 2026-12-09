@@ -1,6 +1,6 @@
 ---
 name: teqfw-log
-description: Use this skill when integrating, using, testing, reviewing, or modifying JavaScript modules that consume @teqfw/log, including its DI provider, source-bound loggers, structured records, shared Policy configuration, browser or Node.js console behavior, and package metadata.
+description: Use this skill when integrating, using, testing, reviewing, or modifying JavaScript modules that consume @teqfw/log, including its DI provider, source-bound loggers, structured records, shared Policy configuration, console formatters, browser or Node.js console behavior, and package metadata.
 ---
 
 # @teqfw/log
@@ -23,6 +23,7 @@ Use this skill for consumer code that composes or depends on the installed `@teq
 | Understand contract boundaries, levels, records, or sources | [Concepts](references/concepts.md) |
 | Add or change DI logging or source binding | [Usage](references/usage.md) |
 | Configure, load, test, or review logging Policy | [Concepts](references/concepts.md), [Usage](references/usage.md), [Package API](references/package-api.ts) |
+| Select a console formatter or integrate a structured Writer | [Concepts](references/concepts.md), [Usage](references/usage.md), [Package API](references/package-api.ts) |
 | Verify imports, TypeScript-facing APIs, or supported runtime components | [Package API](references/package-api.ts) |
 | Mount or discover the installed skill | [Distribution](references/distribution.md) |
 

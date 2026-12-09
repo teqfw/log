@@ -3,9 +3,13 @@ declare global {
   type TeqFw_Log_Console_Writer__Class = typeof import("./src/Console/Writer.mjs").default;
   type TeqFw_Log_Data = Record<string, unknown>;
   type TeqFw_Log_Enum_Level = typeof import("./src/Enum/Level.mjs").default;
+  type TeqFw_Log_Formatter = Readonly<{format: (record: TeqFw_Log_Record) => string}>;
+  type TeqFw_Log_Formatter_Json = import("./src/Formatter/Json.mjs").default;
+  type TeqFw_Log_Formatter_Json__Class = typeof import("./src/Formatter/Json.mjs").default;
+  type TeqFw_Log_Formatter_Text = import("./src/Formatter/Text.mjs").default;
+  type TeqFw_Log_Formatter_Text__Class = typeof import("./src/Formatter/Text.mjs").default;
   type TeqFw_Log_Level = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
-    type TeqFw_Log_LevelSet = Readonly<{has: (level: TeqFw_Log_Level) => boolean}>;
-    type TeqFw_Log_TimeValue = Date | string | number | undefined;
+  type TeqFw_Log_LevelSet = Readonly<{has: (level: TeqFw_Log_Level) => boolean}>;
   type TeqFw_Log_Logger = import("./src/Logger.mjs").default;
   type TeqFw_Log_Logger__Class = typeof import("./src/Logger.mjs").default;
   type TeqFw_Log_Node_Fs_ReadFile = (...args: any[]) => Promise<unknown>;
@@ -29,14 +33,15 @@ declare global {
   type TeqFw_Log_Record_Factory__createLogRecord = typeof import("./src/Record/Factory.mjs").createLogRecord;
   type TeqFw_Log_Record_Factory__isLogDataObject = typeof import("./src/Record/Factory.mjs").isLogDataObject;
   type TeqFw_Log_Record_Input = {level: TeqFw_Log_Level; message: string; data?: TeqFw_Log_Record_Data; source?: string; time?: Date | string | number};
+  type TeqFw_Log_TimeValue = Date | string | number | undefined;
   type TeqFw_Log_Writer = Readonly<{write(record: TeqFw_Log_Record): void}>;
 }
+
+export type TeqFw_Log_Data = Record<string, unknown>;
 
 export type TeqFw_Log_Level = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
 export type TeqFw_Log_Policy_Level = TeqFw_Log_Level | 'none';
-
-export type TeqFw_Log_Data = Record<string, unknown>;
 
 export interface TeqFw_Log_Record {
   readonly level: TeqFw_Log_Level;
